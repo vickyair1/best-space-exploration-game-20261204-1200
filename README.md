@@ -28,6 +28,10 @@ Open `game/index.html` in a desktop browser (or serve the folder: `node serve.ts
 
 Win by seating all five Beacon Shards at the Far Beacon. Lose by breaking the hull or stranding the Lantern with empty tanks and an empty purse.
 
+## Round-2 presentation pass
+
+After the first judging round, the console was re-staged for readability at every size: the Lantern flies larger with a visible jump wake and thrust flame, planets and the Far Beacon read at a glance, the rover and its headlight carry the surface frame, terrain gained contour relief, and the sidebar figures and discovery log set in larger type. Same voyage, same rules — every frame now shows the ship, the worlds, the figures and the finds without squinting.
+
 ## Repository layout
 
 - `main.ts` — Node 22 entry point: copies `game/` and `screenshots/` to `/output` and writes `dossier.json` with the vendored make.fun library.
