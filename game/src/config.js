@@ -1,5 +1,4 @@
-// STARLANTERN tuning: the 1280x720 survey console, ship figures, prices, the upgrade
-// catalogue, planet kinds and every colour the renderers paint with.
+// STARLANTERN tuning: console layout, ship figures, prices, upgrades, planet kinds, palette.
 
 export const VIEW = { width: 1280, height: 720 };
 export const STEP = 1 / 60;
@@ -50,10 +49,10 @@ export const PRICES = {
 
 export const UPGRADES = [
   { key: 'engine', name: 'Ion Engine', icon: 'ENGINE', blurb: 'Longer jumps, less fuel per light-year.', costs: [120, 220, 360, 540] },
-  { key: 'scanner', name: 'Deep Scanner', icon: 'SCANNER', blurb: 'Scans reveal richer deposits and hidden shards.', costs: [100, 190, 320, 480] },
-  { key: 'cargo', name: 'Cargo Bays', icon: 'CARGO', blurb: 'Carry more ore, crystal and relics home.', costs: [80, 160, 270, 420] },
+  { key: 'scanner', name: 'Deep Scanner', icon: 'SCANNER', blurb: 'Scans reveal richer deposits, hidden shards.', costs: [100, 190, 320, 480] },
+  { key: 'cargo', name: 'Cargo Bays', icon: 'CARGO', blurb: 'Carry more ore, crystal, relics home.', costs: [80, 160, 270, 420] },
   { key: 'hull', name: 'Hull Plating', icon: 'HULL', blurb: 'More hull between you and the void.', costs: [90, 175, 300, 460] },
-  { key: 'rover', name: 'Rover Drive', icon: 'ROVER', blurb: 'Faster wheels and a wider collection arm.', costs: [70, 145, 250, 390] },
+  { key: 'rover', name: 'Rover Drive', icon: 'ROVER', blurb: 'Faster wheels, wider collection arm.', costs: [70, 145, 250, 390] },
 ];
 
 export const PLANET_KINDS = [
@@ -66,7 +65,7 @@ export const PLANET_KINDS = [
   { key: 'barren', name: 'Barren', weight: 14, landable: true, ore: 4, crystal: 1, hazard: 'dust', sky: '#c9c2b4', land: '#6e6658', accent: '#e8e2d2' },
   { key: 'toxic', name: 'Toxic', weight: 7, landable: true, ore: 4, crystal: 4, hazard: 'acid', sky: '#a8d86a', land: '#3e5522', accent: '#d8ff8a' },
   { key: 'gas', name: 'Gas Giant', weight: 10, landable: false, ore: 0, crystal: 0, hazard: 'none', sky: '#e0a878', land: '#8a5a3a', accent: '#ffd9a8' },
-  { key: 'relic', name: 'Relic World', weight: 5, landable: true, ore: 2, crystal: 2, hazard: 'ward', sky: '#ffd98a', land: '#6e5a2e', accent: '#fff0b8' },
+  { key: 'relic', name: 'Relic World', weight: 5, landable: true, ore: 2, crystal: 2, hazard: 'ward', sky: '#ffd98a', land: '#4c3a26', accent: '#d8b8ff' },
 ];
 
 export const STAR_KINDS = [
@@ -96,13 +95,19 @@ export const PALETTE = {
 };
 
 export const FONT = {
-  title: '700 44px "Trebuchet MS", "Segoe UI", sans-serif',
-  head: '700 17px "Trebuchet MS", "Segoe UI", sans-serif',
-  body: '14px "Trebuchet MS", "Segoe UI", sans-serif',
-  small: '12px "Trebuchet MS", "Segoe UI", sans-serif',
-  tiny: '11px "Trebuchet MS", "Segoe UI", sans-serif',
+  title: '700 46px "Trebuchet MS", "Segoe UI", sans-serif',
+  head: '700 19px "Trebuchet MS", "Segoe UI", sans-serif',
+  body: '15px "Trebuchet MS", "Segoe UI", sans-serif',
+  small: '13px "Trebuchet MS", "Segoe UI", sans-serif',
+  tiny: '12px "Trebuchet MS", "Segoe UI", sans-serif',
   mono: '13px "Consolas", "Menlo", monospace',
-  bigNum: '700 24px "Trebuchet MS", "Segoe UI", sans-serif',
+  bigNum: '700 34px "Trebuchet MS", "Segoe UI", sans-serif',
+  bold12: '700 12px "Trebuchet MS", sans-serif',
+  bold13: '700 13px "Trebuchet MS", sans-serif',
+  bold14: '700 14px "Trebuchet MS", sans-serif',
+  bold15: '700 15px "Trebuchet MS", sans-serif',
+  bold16: '700 16px "Trebuchet MS", sans-serif',
+  bold20: '700 20px "Trebuchet MS", sans-serif',
 };
 
 export const BEST_KEY = 'starlantern.best';

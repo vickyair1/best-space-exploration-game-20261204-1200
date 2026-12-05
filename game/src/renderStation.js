@@ -1,6 +1,4 @@
-// A guild station: the ring turns slowly overhead, the Lantern hangs in its dock, and the
-// market board prices fuel, repairs and five upgrade ladders against the hold's ore and crystal.
-// This is where a rich landing becomes a longer jump next time — the economy made visible.
+// A guild station: turning ring, docked Lantern, market board and five upgrade ladders.
 
 import { FONT, MAP_RECT, PALETTE, PRICES, UPGRADES } from './config.js';
 import { cargoValue, upgradeCost } from './economy.js';
@@ -12,9 +10,9 @@ import { currentSystem, hullMaxOf } from './state.js';
 export function drawStationArt(ctx, cx, cy, t) {
   ctx.save();
   ctx.translate(cx, cy);
-  const ringR = 118;
+  const ringR = 128;
   ctx.strokeStyle = '#9fc4e8';
-  ctx.lineWidth = 10;
+  ctx.lineWidth = 12;
   ctx.beginPath();
   ctx.arc(0, 0, ringR, 0, Math.PI * 2);
   ctx.stroke();
@@ -65,21 +63,21 @@ export function drawStationView(ctx, state, ui, t) {
   ctx.fillText(`GUILD STATION — ${system.name.toUpperCase()}`, MAP_RECT.x + 14, MAP_RECT.y + 26);
   ctx.fillStyle = PALETTE.muted;
   ctx.font = FONT.small;
-  ctx.fillText(`Credits ◈ ${formatCredits(ship.credits)} · hold worth ◈ ${formatCredits(cargoValue(ship))} · fuel ${PRICES.fuelPerUnit}cr · repair ${PRICES.repairPerHull}cr`, MAP_RECT.x + 14, MAP_RECT.y + 46);
+  ctx.fillText(`Credits ◈ ${formatCredits(ship.credits)} · hold ◈ ${formatCredits(cargoValue(ship))} · fuel ${PRICES.fuelPerUnit}cr · repair ${PRICES.repairPerHull}cr`, MAP_RECT.x + 14, MAP_RECT.y + 46);
 
-  drawStationArt(ctx, MAP_RECT.x + 190, MAP_RECT.y + 178, t);
-  drawShip(ctx, MAP_RECT.x + 190, MAP_RECT.y + 322, -0.25, 1.5, t, 0.15);
+  drawStationArt(ctx, MAP_RECT.x + 190, MAP_RECT.y + 188, t);
+  drawShip(ctx, MAP_RECT.x + 190, MAP_RECT.y + 336, -0.25, 2.2, t, 0.15);
   drawParticles(ctx, state.particles);
   ctx.fillStyle = PALETTE.gold;
-  ctx.font = '700 12px "Trebuchet MS", sans-serif';
+  ctx.font = FONT.bold14;
   ctx.textAlign = 'center';
-  ctx.fillText('SV LANTERN — DOCKED', MAP_RECT.x + 190, MAP_RECT.y + 352);
+  ctx.fillText('SV LANTERN — DOCKED', MAP_RECT.x + 190, MAP_RECT.y + 362);
   ctx.textAlign = 'left';
-  drawBar(ctx, MAP_RECT.x + 60, MAP_RECT.y + 364, 260, 18, ship.hull / hullMaxOf(ship), PALETTE.mint, 'HULL', `${Math.ceil(ship.hull)}/${hullMaxOf(ship)}`);
-  drawBar(ctx, MAP_RECT.x + 60, MAP_RECT.y + 388, 260, 18, ship.fuel / 100, PALETTE.cyan, 'FUEL', `${Math.floor(ship.fuel)}/100`);
+  drawBar(ctx, MAP_RECT.x + 60, MAP_RECT.y + 370, 260, 18, ship.hull / hullMaxOf(ship), PALETTE.mint, 'HULL', `${Math.ceil(ship.hull)}/${hullMaxOf(ship)}`);
+  drawBar(ctx, MAP_RECT.x + 60, MAP_RECT.y + 394, 260, 18, ship.fuel / 100, PALETTE.cyan, 'FUEL', `${Math.floor(ship.fuel)}/100`);
 
   const shopX = MAP_RECT.x + 380;
-  panel(ctx, shopX, MAP_RECT.y + 62, 464, 150, 'DOCK SERVICES — fuel, repairs, cargo market');
+  panel(ctx, shopX, MAP_RECT.y + 62, 464, 150, 'DOCK SERVICES — fuel, repairs, market');
   ctx.font = FONT.small;
   ctx.fillStyle = PALETTE.ink;
   ctx.fillText(`Fuel: ${Math.floor(ship.fuel)}/100 at ${PRICES.fuelPerUnit}cr each`, shopX + 14, MAP_RECT.y + 94);
@@ -106,18 +104,18 @@ export function drawStationView(ctx, state, ui, t) {
     ctx.strokeStyle = PALETTE.panelEdge;
     ctx.stroke();
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = '700 14px "Trebuchet MS", sans-serif';
+    ctx.font = FONT.bold16;
     ctx.fillText(up.name, shopX + 24, uy);
     for (let i = 0; i < 4; i += 1) {
       ctx.fillStyle = i < level ? PALETTE.gold : '#24344f';
-      ctx.fillRect(shopX + 170 + i * 14, uy - 10, 11, 7);
+      ctx.fillRect(shopX + 190 + i * 16, uy - 11, 13, 8);
     }
     ctx.fillStyle = PALETTE.muted;
     ctx.font = FONT.tiny;
-    ctx.fillText(up.blurb, shopX + 24, uy + 17);
+    ctx.fillText(up.blurb, shopX + 24, uy + 18);
     if (cost === null) {
       ctx.fillStyle = PALETTE.good;
-      ctx.font = '700 13px "Trebuchet MS", sans-serif';
+      ctx.font = FONT.bold14;
       ctx.fillText('MAXED', shopX + 360, uy + 4);
     } else {
       drawButton(ctx, ui, `upgrade-${up.key}`, shopX + 340, uy - 14, 100, 34, `◈ ${cost}`, ship.credits >= cost, PALETTE.gold);

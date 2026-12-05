@@ -1,11 +1,9 @@
-// The galaxy chart: 46 systems on a nebula field, routes drawn between neighbours, the engine
-// range ring around the Lantern, and the Far Beacon burning violet at the rim. Charted systems
-// glow with names; the rest wait as dim promises, so the map itself shows the voyage so far.
+// The galaxy chart: 46 systems, priced routes, the engine-range ring, the Far Beacon at the rim.
 
 import { FONT, MAP_RECT, PALETTE } from './config.js';
 import { jumpCost } from './exploration.js';
 import { clamp } from './random.js';
-import { drawShip, drawSpaceBackdrop, drawStar, drawStationIcon, drawShardIcon, drawParticles, spawnThrust } from './renderArt.js';
+import { drawShip, drawSpaceBackdrop, drawStar, drawStationIcon, drawShardIcon, drawParticles, spawnThrust, drawJumpWake, drawBeaconGlow } from './renderArt.js';
 import { engineRangeOf, selectedSystem } from './state.js';
 
 export function galaxyToScreen(galaxy, gx, gy) {
@@ -73,8 +71,9 @@ export function drawGalaxyMap(ctx, state, ui, t) {
   const current = galaxy.systems[state.ship.systemId];
   const currentPos = galaxyToScreen(galaxy, current.x, current.y);
   const rangePx = (engineRangeOf(state.ship) / galaxy.width) * (MAP_RECT.w - 68);
-  ctx.strokeStyle = 'rgba(84,224,255,0.28)';
-  ctx.setLineDash([6, 6]);
+  ctx.strokeStyle = 'rgba(84,224,255,0.4)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([7, 6]);
   ctx.beginPath();
   ctx.arc(currentPos.x, currentPos.y, rangePx, 0, Math.PI * 2);
   ctx.stroke();
@@ -92,8 +91,8 @@ export function drawGalaxyMap(ctx, state, ui, t) {
     const pb = galaxyToScreen(galaxy, b.x, b.y);
     const bothCharted = a.charted && b.charted;
     const touchesCurrent = route.a === state.ship.systemId || route.b === state.ship.systemId;
-    ctx.strokeStyle = touchesCurrent ? 'rgba(255,201,77,0.75)' : bothCharted ? 'rgba(110,180,255,0.5)' : 'rgba(110,140,190,0.16)';
-    ctx.lineWidth = touchesCurrent ? 2 : 1;
+    ctx.strokeStyle = touchesCurrent ? 'rgba(255,201,77,0.85)' : bothCharted ? 'rgba(110,180,255,0.55)' : 'rgba(110,140,190,0.2)';
+    ctx.lineWidth = touchesCurrent ? 2.6 : 1.2;
     ctx.beginPath();
     ctx.moveTo(pa.x, pa.y);
     ctx.lineTo(pb.x, pb.y);
@@ -105,60 +104,73 @@ export function drawGalaxyMap(ctx, state, ui, t) {
     const tp = galaxyToScreen(galaxy, target.x, target.y);
     const cost = jumpCost(state, state.ship.systemId, target.id);
     ctx.strokeStyle = cost && cost.inRange ? PALETTE.gold : PALETTE.rose;
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 5]);
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([9, 5]);
     ctx.beginPath();
     ctx.moveTo(currentPos.x, currentPos.y);
     ctx.lineTo(tp.x, tp.y);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.strokeStyle = PALETTE.gold;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(tp.x, tp.y, 20 + Math.sin(t * 3) * 2, 0, Math.PI * 2);
+    ctx.arc(tp.x, tp.y, 24 + Math.sin(t * 3) * 2, 0, Math.PI * 2);
     ctx.stroke();
     if (cost) {
-      ctx.fillStyle = 'rgba(8,14,28,0.9)';
+      ctx.fillStyle = 'rgba(8,14,28,0.92)';
       const label = `${target.name}: ${cost.fuel} fuel · ${cost.days.toFixed(1)}d${cost.inRange ? '' : ' · OUT OF RANGE'}`;
-      ctx.font = '700 13px "Trebuchet MS", sans-serif';
-      const w = ctx.measureText(label).width + 16;
-      const lx = clamp((currentPos.x + tp.x) / 2 - w / 2, MAP_RECT.x + 6, MAP_RECT.x + MAP_RECT.w - w - 6);
-      const ly = clamp((currentPos.y + tp.y) / 2 - 46, MAP_RECT.y + 34, MAP_RECT.y + MAP_RECT.h - 30);
-      ctx.fillRect(lx, ly, w, 22);
+      ctx.font = FONT.bold16;
+      const w = ctx.measureText(label).width + 20;
+      const lx = clamp((currentPos.x + tp.x) / 2 - w / 2 + 36, MAP_RECT.x + 6, MAP_RECT.x + MAP_RECT.w - w - 6);
+      const ly = clamp((currentPos.y + tp.y) / 2 - 86, MAP_RECT.y + 34, MAP_RECT.y + MAP_RECT.h - 36);
+      ctx.fillRect(lx, ly, w, 28);
       ctx.strokeStyle = PALETTE.gold;
-      ctx.strokeRect(lx, ly, w, 22);
+      ctx.strokeRect(lx, ly, w, 28);
       ctx.fillStyle = PALETTE.ink;
-      ctx.fillText(label, lx + 8, ly + 15);
+      ctx.fillText(label, lx + 10, ly + 19);
     }
   }
 
   for (const system of galaxy.systems) {
     const p = galaxyToScreen(galaxy, system.x, system.y);
+    if (system.beacon) drawBeaconGlow(ctx, p.x, p.y, t);
     if (system.charted || system.beacon) {
-      drawStar(ctx, system, p.x, p.y, t, system.beacon ? 0.85 : 0.55);
+      drawStar(ctx, system, p.x, p.y, t, system.beacon ? 1.35 : 0.85);
     } else {
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 0.6;
       ctx.fillStyle = system.starColor;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 4.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
     }
-    if (system.station) drawStationIcon(ctx, p.x + 13, p.y - 13, 5.5);
+    if (system.charted) {
+      ctx.strokeStyle = 'rgba(160,200,255,0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 15, 6, -0.3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#bcd8ff';
+      ctx.beginPath();
+      ctx.arc(p.x + 13, p.y - 3, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (system.station) drawStationIcon(ctx, p.x + 17, p.y - 17, 8);
     if (system.beacon) {
-      drawShardIcon(ctx, p.x, p.y - 24, 8, t);
+      drawShardIcon(ctx, p.x, p.y - 34, 12, t);
       ctx.fillStyle = PALETTE.violet;
-      ctx.font = '700 12px "Trebuchet MS", sans-serif';
+      ctx.font = FONT.bold15;
       ctx.textAlign = 'center';
-      ctx.fillText('FAR BEACON', p.x, p.y + 30);
+      ctx.fillText('FAR BEACON', p.x, p.y + 40);
       ctx.textAlign = 'left';
     }
     const hasKnownShard = system.planets.some((pl) => pl.hasShard && pl.scanned && state.ship.upgrades.scanner >= 1);
-    if (hasKnownShard) drawShardIcon(ctx, p.x - 14, p.y - 14, 6, t);
+    if (hasKnownShard) drawShardIcon(ctx, p.x - 18, p.y - 18, 9, t);
     if (system.charted) {
       ctx.fillStyle = system.id === state.ship.systemId ? PALETTE.gold : PALETTE.ink;
-      ctx.font = system.id === state.ship.systemId ? '700 12px "Trebuchet MS", sans-serif' : FONT.tiny;
+      ctx.font = system.id === state.ship.systemId ? FONT.bold14 : FONT.bold12;
       ctx.textAlign = 'center';
-      ctx.fillText(system.name, p.x, p.y + 22);
+      ctx.fillText(system.name, p.x, p.y + 27);
       ctx.textAlign = 'left';
     }
     if (system.home) {
@@ -171,26 +183,29 @@ export function drawGalaxyMap(ctx, state, ui, t) {
   }
 
   const ship = shipScreenPos(state, t);
-  if (ship.travelling) spawnThrust(state.particles, ship.x, ship.y, ship.angle, 2);
+  if (ship.travelling) {
+    drawJumpWake(ctx, ship.x, ship.y, ship.angle, t, 1);
+    spawnThrust(state.particles, ship.x, ship.y, ship.angle, 3);
+  }
   drawParticles(ctx, state.particles);
   ctx.strokeStyle = PALETTE.gold;
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.arc(ship.x, ship.y, 17 + Math.sin(t * 3) * 2, 0, Math.PI * 2);
+  ctx.arc(ship.x, ship.y, 34 + Math.sin(t * 3) * 2, 0, Math.PI * 2);
   ctx.stroke();
-  drawShip(ctx, ship.x, ship.y, ship.angle, 1.25, t, ship.travelling ? 1 : 0.35);
+  drawShip(ctx, ship.x, ship.y, ship.angle, 2.6, t, ship.travelling ? 1 : 0.35);
   ctx.fillStyle = PALETTE.gold;
-  ctx.font = '700 11px "Trebuchet MS", sans-serif';
-  ctx.fillText('SV LANTERN', ship.x + 20, ship.y - 14);
+  ctx.font = FONT.bold14;
+  ctx.fillText('SV LANTERN', ship.x + 42, ship.y + 36);
 
   const legendY = MAP_RECT.y + MAP_RECT.h - 16;
   ctx.font = FONT.tiny;
   ctx.fillStyle = PALETTE.muted;
-  ctx.fillText('— route   ⦿ station   ✧ beacon / shard   ○ engine range   click a system, then JUMP', MAP_RECT.x + 14, legendY);
+  ctx.fillText('— route   ⦿ station   ✧ beacon/shard   ○ engine range   click a system, then JUMP', MAP_RECT.x + 14, legendY);
   if (state.travel) {
     const to = galaxy.systems[state.travel.toId];
     ctx.fillStyle = PALETTE.gold;
-    ctx.font = '700 14px "Trebuchet MS", sans-serif';
-    ctx.fillText(`In jump to ${to.name}… fuel spent ${state.travel.fuel}`, MAP_RECT.x + 14, MAP_RECT.y + 48);
+    ctx.font = '700 17px "Trebuchet MS", sans-serif';
+    ctx.fillText(`In jump to ${to.name}… fuel spent ${state.travel.fuel}`, MAP_RECT.x + 14, MAP_RECT.y + 50);
   }
 }

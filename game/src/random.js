@@ -1,7 +1,4 @@
-// Seeded randomness for STARLANTERN: every galaxy, planet, surface and event in a survey comes
-// from one seed, so a survey can be replayed, shared and screenshotted frame-for-frame. No
-// Math.random anywhere in the game logic: mulberry32 streams keyed by a string hash give each
-// system its own independent, reproducible stream.
+// Seeded randomness: mulberry32 streams keyed by string hash; no Math.random in game logic.
 
 export function hashString(text) {
   let h = 2166136261 >>> 0;

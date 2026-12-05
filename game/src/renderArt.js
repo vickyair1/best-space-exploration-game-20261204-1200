@@ -1,6 +1,4 @@
-// Original canvas art for STARLANTERN: the survey ship with its lantern dome, procedurally
-// painted planets with bands, craters and rings, seeded starfields and nebula washes. Every
-// sprite is drawn from code and seed, so the Reach looks like itself and nothing borrowed.
+// Original canvas art: the lantern-domed survey ship, painted planets, seeded starfields.
 
 import { PALETTE } from './config.js';
 import { planetKindOf } from './galaxy.js';
@@ -57,12 +55,59 @@ export function drawSpaceBackdrop(ctx, seed, x, y, w, h, t) {
   ctx.restore();
 }
 
+export function drawJumpWake(ctx, x, y, angle, t, strength = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  const wake = ctx.createLinearGradient(-14, 0, -150 * strength, 0);
+  wake.addColorStop(0, 'rgba(150,235,255,0.85)');
+  wake.addColorStop(0.35, 'rgba(84,190,255,0.4)');
+  wake.addColorStop(1, 'rgba(84,120,255,0)');
+  ctx.fillStyle = wake;
+  ctx.beginPath();
+  ctx.moveTo(-14, -6);
+  ctx.lineTo(-150 * strength, 0);
+  ctx.lineTo(-14, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(160,240,255,0.55)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i += 1) {
+    const phase = (t * 0.9 + i / 3) % 1;
+    ctx.globalAlpha = (1 - phase) * 0.6;
+    ctx.beginPath();
+    ctx.ellipse(-20 - phase * 90 * strength, 0, 8 + phase * 16, 5 + phase * 10, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+export function drawBeaconGlow(ctx, x, y, t) {
+  const pulse = 1 + Math.sin(t * 1.8) * 0.12;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, 74 * pulse);
+  g.addColorStop(0, 'rgba(200,160,255,0.75)');
+  g.addColorStop(0.35, 'rgba(150,90,255,0.35)');
+  g.addColorStop(1, 'rgba(120,60,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - 80, y - 80, 160, 160);
+  ctx.strokeStyle = 'rgba(216,190,255,0.8)';
+  ctx.lineWidth = 2.5;
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i * Math.PI) / 2 + t * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12);
+    ctx.lineTo(x + Math.cos(a) * 30 * pulse, y + Math.sin(a) * 30 * pulse);
+    ctx.stroke();
+  }
+}
+
 export function drawShip(ctx, x, y, angle, scale, t, thrust = 0.6) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.scale(scale, scale);
-  const flame = (10 + Math.sin(t * 22) * 3 + thrust * 14) * (0.6 + thrust);
+  const flame = (12 + Math.sin(t * 22) * 4 + thrust * 22) * (0.6 + thrust);
   const flameGrad = ctx.createLinearGradient(-16, 0, -16 - flame, 0);
   flameGrad.addColorStop(0, 'rgba(140,230,255,0.95)');
   flameGrad.addColorStop(0.5, 'rgba(84,180,255,0.55)');
@@ -161,16 +206,16 @@ export function drawPlanet(ctx, planet, x, y, t, scale = 1) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.clip();
-  ctx.globalAlpha = 0.35;
-  for (let i = 0; i < 5; i += 1) {
-    const bandY = y - r + (i + rng.next() * 0.6) * (r * 0.42);
+  ctx.globalAlpha = 0.4;
+  for (let i = 0; i < 7; i += 1) {
+    const bandY = y - r + (i + rng.next() * 0.6) * (r * 0.3);
     ctx.fillStyle = i % 2 ? kind.accent : kind.land;
     ctx.beginPath();
-    ctx.ellipse(x + Math.sin(t * 0.05 + i) * 2, bandY, r * 1.05, r * 0.11, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + Math.sin(t * 0.05 + i) * 2, bandY, r * 1.05, r * 0.09, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 0.5;
-  for (let i = 0; i < 8; i += 1) {
+  for (let i = 0; i < 10; i += 1) {
     const cx = x + rng.range(-r * 0.75, r * 0.75);
     const cy = y + rng.range(-r * 0.75, r * 0.75);
     const cr = rng.range(r * 0.06, r * 0.2);
@@ -214,6 +259,11 @@ export function drawPlanet(ctx, planet, x, y, t, scale = 1) {
   ctx.fillStyle = shade;
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
   ctx.restore();
+  ctx.strokeStyle = `${kind.sky}aa`;
+  ctx.lineWidth = Math.max(1.5, r * 0.05);
+  ctx.beginPath();
+  ctx.arc(x, y, r - 1, Math.PI * 0.85, Math.PI * 1.75);
+  ctx.stroke();
   if (planet.ring) {
     ctx.strokeStyle = 'rgba(240,220,180,0.9)';
     ctx.lineWidth = Math.max(2, r * 0.16);
@@ -310,12 +360,12 @@ export function spawnThrust(particles, x, y, angle, count = 2) {
     particles.push({
       x: x - Math.cos(angle) * 18,
       y: y - Math.sin(angle) * 18,
-      vx: -Math.cos(angle) * (60 + Math.abs(spread) * 50),
-      vy: -Math.sin(angle) * (60 + Math.abs(spread) * 50),
-      life: 0.7,
-      max: 0.7,
+      vx: -Math.cos(angle) * (70 + Math.abs(spread) * 60),
+      vy: -Math.sin(angle) * (70 + Math.abs(spread) * 60),
+      life: 0.8,
+      max: 0.8,
       color: '#7ad8ff',
-      r: 2.2,
+      r: 3.4,
     });
   }
   if (particles.length > 400) particles.splice(0, particles.length - 400);

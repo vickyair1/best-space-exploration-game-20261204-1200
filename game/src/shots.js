@@ -1,12 +1,12 @@
-// Screenshot scenes behind ?shot=galaxy|system|surface|station, each played forward with the
-// game's real rules — jumps burn fuel, scans take days, the rover drives and collects, stations
-// sell and fit upgrades — so every frame is a true mid-voyage moment for its seed.
+// Screenshot scenes behind ?shot=galaxy|system|surface|station, each played forward with the game's real rules.
 
 import { STEP } from './config.js';
 import { buyFuel, purchaseUpgrade, repairHull, sellAllCargo, scoopGas } from './economy.js';
 import { resolveEventChoice } from './events.js';
 import { dockStation, landOnPlanet, liftOff, scanPlanet, startJump, updateScan, updateTravel } from './exploration.js';
 import { neighboursOf } from './galaxy.js';
+import { spawnThrust, updateParticles } from './renderArt.js';
+import { shipScreenPos } from './renderGalaxy.js';
 import { createGameState, pushToast, VIEW_GALAXY, VIEW_STATION, VIEW_SURFACE, VIEW_SYSTEM } from './state.js';
 import { planetScreenPos, systemCentre } from './renderSystem.js';
 import { nearLander, nearestNode, updateRover } from './surface.js';
@@ -179,7 +179,10 @@ export function playSurvey(seed, options = {}) {
         landOnPlanet(state, shardPlanet.id);
         harvestSurface(state, 3, true);
         const shardNode = state.surface.nodes.find((n) => n.shard && !n.taken);
-        if (shardNode) driveRoverTo(state, shardNode.x - 24, shardNode.y + 14, 2400, 4, false);
+        if (shardNode) {
+          driveRoverTo(state, shardNode.x - 30, shardNode.y + 18, 2400, 4, false);
+          state.surface.rover.angle = Math.atan2(shardNode.y - state.surface.rover.y, shardNode.x - state.surface.rover.x);
+        }
         pushToast(state, `Beacon resonance peak — the shard is right here on ${shardPlanet.name}.`);
         state.view = VIEW_SURFACE;
         return state;
@@ -192,7 +195,7 @@ export function playSurvey(seed, options = {}) {
         if (rich) landHarvestLift(state, rich, 4);
         state.selectedPlanetId = shardPlanet ? shardPlanet.id : null;
         const unscanned = arrived.planets.find((p) => !p.scanned);
-        if (unscanned && scanPlanet(state, unscanned.id)) state.scan.t = 0.55;
+        if (unscanned && scanPlanet(state, unscanned.id)) state.scan.t = 0.62;
         if (shardPlanet) pushToast(state, `BEACON RESONANCE on ${shardPlanet.name} — a shard sleeps there. Land and dig it out.`);
         state.view = VIEW_SYSTEM;
         return state;
@@ -218,18 +221,22 @@ export function bestSystemTime(state) {
   const system = state.galaxy.systems[state.ship.systemId];
   let bestT = 3.1;
   let bestScore = -Infinity;
-  for (let t = 0; t < 60; t += 0.6) {
+  for (let t = 0; t < 90; t += 0.35) {
     const points = system.planets.map((p) => planetScreenPos(p, centre, t));
     let minPair = Infinity;
     for (let i = 0; i < points.length; i += 1) {
       for (let j = i + 1; j < points.length; j += 1) {
         minPair = Math.min(minPair, Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y));
+        if (Math.abs(points[i].x - points[j].x) < 210 && Math.abs(points[i].y - points[j].y) < 34) minPair -= 60;
       }
     }
     let cardPenalty = 0;
     for (const p of points) {
       if (p.x < 560 && p.y > 520) cardPenalty += 60;
+      if (Math.hypot(p.x - centre.x, p.y - centre.y) < 95) cardPenalty += 45;
     }
+    const shardAt = points[system.planets.findIndex((p) => p.hasShard)];
+    if (shardAt && shardAt.y < centre.y - 55) cardPenalty += 90;
     const score = minPair - cardPenalty;
     if (score > bestScore) {
       bestScore = score;
@@ -237,6 +244,14 @@ export function bestSystemTime(state) {
     }
   }
   return bestT;
+}
+
+export function stageJumpWake(state, t) {
+  for (let i = 0; i < 26; i += 1) {
+    const ship = shipScreenPos(state, t);
+    spawnThrust(state.particles, ship.x, ship.y, ship.angle, 3);
+    updateParticles(state.particles, STEP);
+  }
 }
 
 export function stageShot(name, seed) {
@@ -293,8 +308,9 @@ export function stageShot(name, seed) {
   const beaconPath = findPath(state, state.galaxy.beaconId, 470);
   const next = beaconPath && beaconPath.length ? beaconPath[0] : null;
   if (next !== null && startJump(state, next)) {
-    state.travel.t = 0.45;
+    state.travel.t = 0.58;
     state.selectedSystemId = next;
+    stageJumpWake(state, 2.4);
   } else {
     const near = neighboursOf(state.galaxy.routes, state.ship.systemId)[0];
     state.selectedSystemId = near ? near.id : null;

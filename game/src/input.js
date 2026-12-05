@@ -1,6 +1,4 @@
-// Keyboard and mouse for the survey console: held keys drive the rover and pan the chart, taps
-// fire one-shot orders (scan, land, collect, dock, views), and the mouse picks systems, worlds
-// and buttons. Presses are queued as flags so a tap between frames is never lost or doubled.
+// Keyboard and mouse: held keys drive the rover, taps fire orders, the mouse picks systems and buttons.
 
 export const ACT = {
   CONFIRM: 1,

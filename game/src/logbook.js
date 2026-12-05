@@ -1,6 +1,4 @@
-// The discovery log and codex: every charted system, scanned world, recovered shard and strange
-// encounter is written down with its survey day, so the voyage reads back as a story. The codex
-// counts planet kinds found, which turns scanning from a chore into a collection to complete.
+// The discovery log and planet codex: everything found, written down with its survey day.
 
 import { PLANET_KINDS } from './config.js';
 
@@ -32,7 +30,7 @@ export function recordPlanetKind(logbook, day, planet) {
   logbook.codex[planet.kind] = seen + 1;
   if (seen === 0) {
     logbook.firstFinds.push(planet.kind);
-    addDiscovery(logbook, day, 'planet', `First ${planet.kindName} world`, `${planet.name} is the survey's first ${planet.kindName.toLowerCase()} world. Codex updated.`);
+    addDiscovery(logbook, day, 'planet', `First ${planet.kindName} world`, `${planet.name}: first ${planet.kindName.toLowerCase()} world. Codex updated.`);
     return true;
   }
   return false;

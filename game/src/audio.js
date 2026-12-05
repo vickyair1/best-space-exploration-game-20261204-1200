@@ -1,6 +1,4 @@
-// Generated sound: every noise the Lantern makes is a WebAudio oscillator or filtered sweep
-// composed here — scan pings, a jump's rising whine, the shard chime and a low engine hum.
-// No audio files, nothing borrowed; the survey sounds like itself, and M silences it.
+// Generated WebAudio sound: scan pings, jump whine, shard chime, engine hum. No audio files.
 
 export function createAudioEngine() {
   let ctx = null;

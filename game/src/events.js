@@ -1,6 +1,4 @@
-// Encounters between the stars: solar storms, derelicts, distress calls and comets that ask the
-// captain a question with a price on each answer. Events are seeded by survey and counter, so
-// the same voyage meets the same void, and every choice lands in the discovery log.
+// Seeded encounters — storms, derelicts, distress calls, comets — each choice priced and logged.
 
 import { PRICES } from './config.js';
 import { addCargo } from './economy.js';
@@ -12,7 +10,7 @@ export const EVENT_DEFS = [
   {
     key: 'storm',
     title: 'Solar storm front',
-    body: 'A wall of charged light rolls across the route. The Lantern can burn fuel to skirt it, or ride the edge and trust the hull.',
+    body: 'A wall of charged light rolls across the route. Burn fuel to skirt it, or ride the edge and trust the hull.',
     choices: [
       { label: 'Skirt it: burn 10 fuel', apply: 'stormSkirt' },
       { label: 'Ride the edge: risk hull, chance of crystal', apply: 'stormRide' },
@@ -21,7 +19,7 @@ export const EVENT_DEFS = [
   {
     key: 'derelict',
     title: 'Silent derelict',
-    body: 'A hull with no beacon drifts across the bow, cargo clamps still sealed. Boarding is quick, but old ships keep old traps.',
+    body: 'A beaconless hull drifts across the bow, cargo sealed. Boarding is quick, but old ships keep traps.',
     choices: [
       { label: 'Board and salvage', apply: 'derelictBoard' },
       { label: 'Log it and fly on', apply: 'derelictLog' },
@@ -30,7 +28,7 @@ export const EVENT_DEFS = [
   {
     key: 'distress',
     title: 'Distress call',
-    body: 'A prospector skiff is venting air two jumps off the route. Helping costs fuel and a day; the guild pays well for rescues.',
+    body: 'A prospector skiff vents air two jumps off-route. Helping costs fuel and a day; the guild pays well.',
     choices: [
       { label: 'Answer: spend 12 fuel', apply: 'distressHelp' },
       { label: 'Stay on route', apply: 'distressSkip' },
@@ -39,7 +37,7 @@ export const EVENT_DEFS = [
   {
     key: 'comet',
     title: 'Comet crossing',
-    body: 'A bright comet crosses ahead, shedding ice and old star-metal. A close pass could fill the hold, if the crew dares the tail.',
+    body: 'A bright comet crosses ahead, shedding ice and star-metal. A close pass could fill the hold.',
     choices: [
       { label: 'Chase the tail', apply: 'cometChase' },
       { label: 'Scan from a safe distance', apply: 'cometScan' },
@@ -48,7 +46,7 @@ export const EVENT_DEFS = [
   {
     key: 'signal',
     title: 'Strange signal',
-    body: 'A repeating pulse, too regular for nature, points off the charted routes. Following it will cost days. It might be a Beacon echo.',
+    body: 'A repeating pulse, too regular for nature, points off-route. Following it costs days; it might be a Beacon echo.',
     choices: [
       { label: 'Follow the pulse', apply: 'signalFollow' },
       { label: 'Note the bearing and continue', apply: 'signalNote' },
@@ -162,7 +160,7 @@ export function strandedCheck(state) {
     ship.credits -= PRICES.towFee;
     ship.fuel = 30;
     state.day += 2;
-    addDiscovery(state.logbook, state.day, 'warning', 'Towed to safety', `Out of fuel with no station near. A guild tug charged ${PRICES.towFee} credits and left 30 fuel.`);
+    addDiscovery(state.logbook, state.day, 'warning', 'Towed to safety', `Out of fuel, no station near. A guild tug charged ${PRICES.towFee}cr, left 30 fuel.`);
     pushToast(state, `Towed: -${PRICES.towFee} credits, fuel 30.`);
     return true;
   }

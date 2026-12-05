@@ -1,6 +1,4 @@
-// Planet surfaces: each landable world grows its own terrain from its seed — craters, ridges,
-// hazard pools and glowing resource nodes — and the rover drives it with momentum, a draining
-// battery and a collection arm. Richer scans seed richer ground, and one node may be a shard.
+// Planet surfaces: seeded terrain, craters, hazard pools, resource nodes; the rover drives with momentum.
 
 import { SHIP } from './config.js';
 import { addCargo } from './economy.js';

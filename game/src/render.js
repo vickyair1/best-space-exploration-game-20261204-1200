@@ -1,7 +1,4 @@
-// The renderer: one dispatcher that paints the survey console — title art, the four working
-// views, the full discovery log with its planet codex, encounter choices, help, pause, and the
-// endings. It reads state and never changes it; the sidebar stays up so every frame tells the
-// whole story: ship, figures, objectives and what was found.
+// The renderer: one dispatcher painting title, the four views, log, help and endings from state.
 
 import { FONT, MAP_RECT, PALETTE, VIEW } from './config.js';
 import { codexRows, formatDay, LOG_KINDS } from './logbook.js';
@@ -85,11 +82,11 @@ export function drawTitle(ctx, state, ui, t) {
   ctx.font = '700 64px "Trebuchet MS", "Segoe UI", sans-serif';
   ctx.fillText('STARLANTERN', 640, 150);
   ctx.fillStyle = PALETTE.cyan;
-  ctx.font = '700 20px "Trebuchet MS", sans-serif';
+  ctx.font = FONT.bold20;
   ctx.fillText('Cartographer of the Silent Reach', 640, 182);
   ctx.fillStyle = PALETTE.ink;
   ctx.font = FONT.body;
-  wrapText(ctx, 'Pilot the survey ship SV Lantern across 46 uncharted systems. Scan worlds, land the rover, dig ore and crystal, recover the five Beacon Shards and light the Far Beacon — before fuel, hull and days run out.', 640, 330, 520, 19, 4);
+  wrapText(ctx, 'Pilot the SV Lantern across 46 uncharted systems. Scan worlds, land the rover, dig ore and crystal, recover five Beacon Shards and light the Far Beacon.', 640, 330, 520, 19, 4);
   ctx.textAlign = 'left';
   const facts = [
     '✦ 46 seeded systems · jump routes · fuel & range decisions',
@@ -138,13 +135,13 @@ export function drawLogView(ctx, state, ui) {
   for (const entry of entries) {
     const kind = LOG_KINDS[entry.kind] || LOG_KINDS.planet;
     ctx.fillStyle = entry.kind === 'shard' ? PALETTE.cyan : entry.kind === 'warning' ? PALETTE.rose : PALETTE.gold;
-    ctx.font = '700 12px "Trebuchet MS", sans-serif';
+    ctx.font = FONT.bold12;
     ctx.fillText(`${entry.icon} Day ${entry.day}`, x + 18, ly);
     ctx.fillStyle = PALETTE.faint;
     ctx.font = FONT.tiny;
     ctx.fillText(kind.label, x + 96, ly);
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = '700 13px "Trebuchet MS", sans-serif';
+    ctx.font = FONT.bold13;
     ctx.fillText(entry.title, x + 200, ly);
     ly += 15;
     ctx.fillStyle = PALETTE.muted;
@@ -184,7 +181,7 @@ export function drawEventModal(ctx, state, ui, t) {
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = PALETTE.rose;
-  ctx.font = '700 13px "Trebuchet MS", sans-serif';
+  ctx.font = FONT.bold13;
   ctx.fillText('! ENCOUNTER', x + 24, y + 34);
   ctx.fillStyle = PALETTE.ink;
   ctx.font = '700 26px "Trebuchet MS", sans-serif';
@@ -217,19 +214,19 @@ export function drawHelp(ctx, state, ui) {
   ctx.font = FONT.head;
   ctx.fillText('HOW TO SURVEY THE SILENT REACH', x + 24, y + 36);
   const lines = [
-    ['Goal', 'Recover 5 Beacon Shards on distant worlds, then light the Far Beacon at the rim. Charting 14 systems and scanning every planet kind are bonuses.'],
-    ['Galaxy [G]', 'Click a neighbouring system for its route, fuel and days. JUMP [J] burns fuel; the dashed ring is engine range. Stations sell fuel, repairs and upgrades.'],
-    ['System [Y]', 'Click a planet. SCAN [C] reveals ore, crystal, hazards, sites and shard resonance. LAND [L] sends the rover down; SCOOP [U] draws fuel from gas giants; SITE [V] works sites.'],
-    ['Surface', 'WASD drives the rover. E collects the nearest node. Hazards drain the battery; rough ground slows wheels. Return to the lander and LIFT OFF [L].'],
-    ['Station [T]', 'Sell ore (9cr), crystal (24cr), relics (65cr). Buy fuel, repairs and five upgrades: engine, scanner, cargo, hull, rover.'],
-    ['Survival', 'Hull at zero ends the survey. Stranded without fuel costs a 90cr tow — or worse. Encounters ask hard questions; every answer is logged.'],
+    ['Goal', 'Recover 5 Beacon Shards on distant worlds, then light the Far Beacon. Charting 14 systems and scanning every kind are bonuses.'],
+    ['Galaxy [G]', 'Click a neighbour for its route, fuel and days. JUMP [J] burns fuel; the dashed ring is engine range. Stations sell fuel, repairs, upgrades.'],
+    ['System [Y]', 'Click a planet. SCAN [C] reveals ore, crystal, hazards, sites, shard resonance. LAND [L] sends the rover down; SCOOP [U] draws gas-giant fuel.'],
+    ['Surface', 'WASD drives the rover, E collects. Hazards drain the battery; rough ground slows wheels. Return to the lander, LIFT OFF [L].'],
+    ['Station [T]', 'Sell ore (9cr), crystal (24cr), relics (65cr). Buy fuel, repairs, five upgrades.'],
+    ['Survival', 'Hull at zero ends the survey. Stranded without fuel costs a 90cr tow. Every encounter answer is logged.'],
     ['Keys', 'G galaxy · Y system · TAB log · C scan · L land/lift · E collect · J jump · T dock · U scoop · V site · P pause · M mute · H help.'],
   ];
   let ly = y + 66;
   ctx.font = FONT.small;
   for (const [head, body] of lines) {
     ctx.fillStyle = PALETTE.gold;
-    ctx.font = '700 13px "Trebuchet MS", sans-serif';
+    ctx.font = FONT.bold13;
     ctx.fillText(head, x + 24, ly);
     ctx.fillStyle = PALETTE.ink;
     ctx.font = FONT.small;
@@ -248,7 +245,7 @@ export function drawPaused(ctx, ui) {
   ctx.fillText('SURVEY PAUSED', MAP_RECT.x + MAP_RECT.w / 2, MAP_RECT.y + MAP_RECT.h / 2 - 10);
   ctx.font = FONT.body;
   ctx.fillStyle = PALETTE.muted;
-  ctx.fillText('Press P or RESUME to keep charting.', MAP_RECT.x + MAP_RECT.w / 2, MAP_RECT.y + MAP_RECT.h / 2 + 22);
+  ctx.fillText('Press P to keep charting.', MAP_RECT.x + MAP_RECT.w / 2, MAP_RECT.y + MAP_RECT.h / 2 + 22);
   ctx.textAlign = 'left';
   drawButton(ctx, ui, 'pause', MAP_RECT.x + MAP_RECT.w / 2 - 80, MAP_RECT.y + MAP_RECT.h / 2 + 44, 160, 40, 'RESUME');
 }
@@ -274,7 +271,7 @@ function drawEndPanel(ctx, state, ui, t, won) {
     ctx.fillText('THE FAR BEACON IS LIT', x + w / 2, y + 122);
     ctx.fillStyle = PALETTE.ink;
     ctx.font = FONT.body;
-    ctx.fillText('Light runs down the Silent Reach. Every charted system answers.', x + w / 2, y + 150);
+    ctx.fillText('Light runs down the Silent Reach.', x + w / 2, y + 150);
   } else {
     drawShip(ctx, x + w / 2, y + 62, 0.5, 1.6, t, 0.05);
     ctx.fillStyle = PALETTE.rose;

@@ -1,6 +1,4 @@
-// The verbs of the voyage: jump between systems, scan a world, land the rover, work a site and
-// light the Far Beacon. Each verb prices itself in fuel, hull and days before it fires, checks
-// the ship can pay, then writes what it found into the log — exploration as a chain of decisions.
+// The verbs of the voyage: jump, scan, land, work a site, light the Far Beacon — each priced in fuel and days.
 
 import { SHIP, SURVEY } from './config.js';
 import { rollEvent, strandedCheck } from './events.js';
@@ -223,12 +221,12 @@ export function checkBeacon(state) {
     state.beaconLit = true;
     state.score += 1000;
     refreshObjectives(state);
-    addDiscovery(state.logbook, state.day, 'shard', 'THE FAR BEACON IS LIT', 'Five shards seated. Light runs down the Reach like a struck bell. The survey is complete.');
+    addDiscovery(state.logbook, state.day, 'shard', 'THE FAR BEACON IS LIT', 'Five shards seated. Light runs down the Reach. The survey is complete.');
     endSurvey(state, true, 'lit');
     return true;
   }
   pushToast(state, `The Far Beacon is dark: it needs ${SURVEY.shards} shards. You carry ${state.ship.shards}.`);
-  addDiscovery(state.logbook, state.day, 'warning', 'Far Beacon reached, unlit', `The socket array is empty. ${SURVEY.shards - state.ship.shards} shards still sleep in the Reach.`);
+  addDiscovery(state.logbook, state.day, 'warning', 'Far Beacon reached, unlit', `Socket array empty. ${SURVEY.shards - state.ship.shards} shards still sleep in the Reach.`);
   return false;
 }
 

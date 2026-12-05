@@ -1,6 +1,4 @@
-// On the ground: a rover with a headlight and a battery, terrain that slows the wheels, hazard
-// pools that drain it, and glowing nodes worth the drive. The lander waits at the corner of the
-// map; everything collected is tallied on screen, and a shard node burns with a beam of light.
+// On the ground: rover, headlight, battery, relief terrain, hazard pools, glowing nodes, the shard beam.
 
 import { FONT, MAP_RECT, PALETTE } from './config.js';
 import { planetKindOf } from './galaxy.js';
@@ -28,7 +26,7 @@ export function drawSurfaceView(ctx, state, ui, t) {
   const oy = MAP_RECT.y + 1;
 
   for (const tile of surface.tiles) {
-    ctx.fillStyle = shade(land, 0.7 + tile.h * 0.48);
+    ctx.fillStyle = shade(land, 0.5 + tile.h * 0.82);
     ctx.fillRect(ox + tile.x * surface.cell, oy + tile.y * surface.cell, surface.cell + 1, surface.cell + 1);
     if (tile.speck > 0.94) {
       const rx = ox + tile.x * surface.cell + 7 + tile.speck * 6;
@@ -55,15 +53,16 @@ export function drawSurfaceView(ctx, state, ui, t) {
       ctx.fill();
     }
   }
+  drawContourRelief(ctx, surface, ox, oy);
   ctx.save();
-  ctx.globalAlpha = 0.1;
+  ctx.globalAlpha = 0.17;
   ctx.fillStyle = accent;
   const patchSeed = planet ? planet.seed : 7;
-  for (let i = 0; i < 5; i += 1) {
+  for (let i = 0; i < 6; i += 1) {
     const px = ox + ((patchSeed >> (i * 3)) % 700) + 60;
     const py = oy + ((patchSeed >> (i * 4 + 2)) % 480) + 70;
     ctx.beginPath();
-    ctx.ellipse(px, py, 90 + (i % 3) * 40, 34 + (i % 2) * 18, i * 0.7, 0, Math.PI * 2);
+    ctx.ellipse(px, py, 100 + (i % 3) * 46, 38 + (i % 2) * 20, i * 0.7, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -108,10 +107,15 @@ export function drawSurfaceView(ctx, state, ui, t) {
     ctx.beginPath();
     ctx.arc(hx, hy, hazard.r * pulse, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = colors[0];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(hx, hy, hazard.r * pulse * 0.82, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.fillStyle = colors[2];
-    ctx.font = '700 11px "Trebuchet MS", sans-serif';
+    ctx.font = FONT.bold13;
     ctx.textAlign = 'center';
-    ctx.fillText(`⚠ ${hazard.kind}`, hx, hy + 4);
+    ctx.fillText(`⚠ ${hazard.kind}`, hx, hy + 5);
     ctx.textAlign = 'left';
   }
 
@@ -137,19 +141,20 @@ export function drawSurfaceView(ctx, state, ui, t) {
   ctx.moveTo(ox + surface.lander.x + 12, oy + surface.lander.y + 8);
   ctx.lineTo(ox + surface.lander.x + 24, oy + surface.lander.y + 24);
   ctx.stroke();
-  drawShip(ctx, ox + surface.lander.x, oy + surface.lander.y - 6, -Math.PI / 2 + 0.18, 1.45, t, 0.05);
-  ctx.fillStyle = 'rgba(8,14,28,0.85)';
-  roundRect(ctx, ox + surface.lander.x - 52, oy + surface.lander.y - 58, 104, 20, 5);
+  drawShip(ctx, ox + surface.lander.x, oy + surface.lander.y - 6, -Math.PI / 2 + 0.18, 2.05, t, 0.05);
+  ctx.fillStyle = 'rgba(8,14,28,0.88)';
+  roundRect(ctx, ox + surface.lander.x - 58, oy + surface.lander.y - 74, 116, 24, 5);
   ctx.fill();
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = '700 11px "Trebuchet MS", sans-serif';
+  ctx.font = FONT.bold13;
   ctx.textAlign = 'center';
-  ctx.fillText('LANDER', ox + surface.lander.x, oy + surface.lander.y - 44);
+  ctx.fillText('LANDER', ox + surface.lander.x, oy + surface.lander.y - 58);
   ctx.textAlign = 'left';
-  ctx.strokeStyle = nearLander(surface) ? PALETTE.good : 'rgba(255,255,255,0.3)';
-  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = nearLander(surface) ? PALETTE.good : 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
   ctx.beginPath();
-  ctx.arc(ox + surface.lander.x, oy + surface.lander.y, 70, 0, Math.PI * 2);
+  ctx.arc(ox + surface.lander.x, oy + surface.lander.y, 78, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
 
@@ -159,69 +164,74 @@ export function drawSurfaceView(ctx, state, ui, t) {
     const ny = oy + node.y;
     const glowPulse = 0.6 + 0.4 * Math.sin(t * 3 + node.glow);
     if (node.shard) {
-      const beam = ctx.createLinearGradient(nx, ny - 90, nx, ny);
+      const beam = ctx.createLinearGradient(nx, ny - 160, nx, ny);
       beam.addColorStop(0, 'rgba(84,224,255,0)');
-      beam.addColorStop(1, 'rgba(84,224,255,0.5)');
+      beam.addColorStop(1, 'rgba(84,224,255,0.6)');
       ctx.fillStyle = beam;
-      ctx.fillRect(nx - 7, ny - 90, 14, 90);
-      drawShardIcon(ctx, nx, ny - 12, 13, t);
+      ctx.fillRect(nx - 11, ny - 160, 22, 160);
+      const halo = ctx.createRadialGradient(nx, ny - 16, 2, nx, ny - 16, 44);
+      halo.addColorStop(0, 'rgba(160,240,255,0.55)');
+      halo.addColorStop(1, 'rgba(84,224,255,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(nx - 46, ny - 62, 92, 92);
+      drawShardIcon(ctx, nx, ny - 16, 20, t);
     } else if (node.relic) {
       ctx.fillStyle = '#8a6a2a';
-      ctx.fillRect(nx - 7, ny - 16, 14, 22);
+      ctx.fillRect(nx - 10, ny - 24, 20, 32);
       ctx.fillStyle = PALETTE.gold;
       ctx.beginPath();
-      ctx.moveTo(nx - 10, ny - 16);
-      ctx.lineTo(nx, ny - 26);
-      ctx.lineTo(nx + 10, ny - 16);
+      ctx.moveTo(nx - 15, ny - 24);
+      ctx.lineTo(nx, ny - 38);
+      ctx.lineTo(nx + 15, ny - 24);
       ctx.closePath();
       ctx.fill();
-      ctx.font = '700 11px "Trebuchet MS", sans-serif';
-      ctx.fillText('RELIC', nx - 14, ny + 20);
+      ctx.font = FONT.bold13;
+      ctx.fillText('RELIC', nx - 18, ny + 28);
     } else if (node.kind === 'crystal') {
       ctx.save();
-      ctx.globalAlpha = 0.35 * glowPulse;
+      ctx.globalAlpha = 0.4 * glowPulse;
       ctx.fillStyle = PALETTE.violet;
       ctx.beginPath();
-      ctx.arc(nx, ny, 20, 0, Math.PI * 2);
+      ctx.arc(nx, ny, 28, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       ctx.fillStyle = '#d9b8ff';
       for (let s = -1; s <= 1; s += 1) {
         ctx.beginPath();
-        ctx.moveTo(nx + s * 7 - 4, ny + 8);
-        ctx.lineTo(nx + s * 7, ny - 12 - Math.abs(s) * -3);
-        ctx.lineTo(nx + s * 7 + 4, ny + 8);
+        ctx.moveTo(nx + s * 10 - 6, ny + 12);
+        ctx.lineTo(nx + s * 10, ny - 18 - Math.abs(s) * -4);
+        ctx.lineTo(nx + s * 10 + 6, ny + 12);
         ctx.closePath();
         ctx.fill();
       }
       ctx.fillStyle = '#efe2ff';
-      ctx.font = '700 11px "Trebuchet MS", sans-serif';
-      ctx.fillText(`crystal ×${node.amount}`, nx - 22, ny + 24);
+      ctx.font = FONT.bold13;
+      ctx.fillText(`crystal ×${node.amount}`, nx - 30, ny + 34);
     } else {
       ctx.fillStyle = '#a86a24';
       ctx.beginPath();
-      ctx.moveTo(nx - 11, ny + 8);
-      ctx.lineTo(nx - 6, ny - 5);
-      ctx.lineTo(nx + 1, ny - 9);
-      ctx.lineTo(nx + 8, ny - 3);
-      ctx.lineTo(nx + 11, ny + 8);
+      ctx.moveTo(nx - 16, ny + 12);
+      ctx.lineTo(nx - 9, ny - 7);
+      ctx.lineTo(nx + 2, ny - 13);
+      ctx.lineTo(nx + 12, ny - 4);
+      ctx.lineTo(nx + 16, ny + 12);
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = '#d89a3c';
       ctx.beginPath();
-      ctx.moveTo(nx - 6, ny - 5);
-      ctx.lineTo(nx + 1, ny - 9);
-      ctx.lineTo(nx + 3, ny + 2);
-      ctx.lineTo(nx - 3, ny + 4);
+      ctx.moveTo(nx - 9, ny - 7);
+      ctx.lineTo(nx + 2, ny - 13);
+      ctx.lineTo(nx + 4, ny + 3);
+      ctx.lineTo(nx - 4, ny + 6);
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = '#ffd98a';
       ctx.beginPath();
-      ctx.arc(nx + 4, ny - 2, 2.4, 0, Math.PI * 2);
-      ctx.arc(nx - 3, ny + 3, 1.8, 0, Math.PI * 2);
+      ctx.arc(nx + 6, ny - 3, 3.4, 0, Math.PI * 2);
+      ctx.arc(nx - 4, ny + 4, 2.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.font = '700 11px "Trebuchet MS", sans-serif';
-      ctx.fillText(`ore ×${node.amount}`, nx - 16, ny + 24);
+      ctx.font = FONT.bold13;
+      ctx.fillText(`ore ×${node.amount}`, nx - 22, ny + 34);
     }
   }
 
@@ -231,75 +241,100 @@ export function drawSurfaceView(ctx, state, ui, t) {
     if (!node.shard || node.taken) continue;
     const nx = ox + node.x;
     const ny = oy + node.y;
-    drawShardIcon(ctx, nx, ny - 12, 13, t);
-    ctx.font = '700 12px "Trebuchet MS", sans-serif';
+    drawShardIcon(ctx, nx, ny - 16, 20, t);
+    ctx.font = FONT.bold15;
     const shardLabel = '✧ BEACON SHARD';
-    const shardW = ctx.measureText(shardLabel).width + 14;
+    const shardW = ctx.measureText(shardLabel).width + 18;
     const labelX = Math.min(Math.max(nx - shardW / 2, ox + 6), ox + 860 - shardW - 6);
-    const labelY = Math.max(ny - 108, oy + 76);
-    ctx.fillStyle = 'rgba(6,14,24,0.88)';
-    roundRect(ctx, labelX, labelY, shardW, 20, 5);
+    const labelY = Math.max(ny - 190, oy + 80);
+    ctx.fillStyle = 'rgba(6,14,24,0.9)';
+    roundRect(ctx, labelX, labelY, shardW, 26, 5);
     ctx.fill();
     ctx.strokeStyle = PALETTE.cyan;
     ctx.stroke();
     ctx.fillStyle = PALETTE.cyan;
     ctx.textAlign = 'center';
-    ctx.fillText(shardLabel, labelX + shardW / 2, labelY + 14);
+    ctx.fillText(shardLabel, labelX + shardW / 2, labelY + 18);
     ctx.textAlign = 'left';
   }
 
   const near = nearestNode(surface, 34 + state.ship.upgrades.rover * 7);
   if (near) {
-    ctx.fillStyle = 'rgba(8,14,28,0.92)';
-    roundRect(ctx, ox + surface.rover.x - 78, oy + surface.rover.y - 72, 156, 26, 6);
+    ctx.fillStyle = 'rgba(8,14,28,0.94)';
+    roundRect(ctx, ox + surface.rover.x - 96, oy + surface.rover.y - 96, 192, 32, 6);
     ctx.fill();
     ctx.strokeStyle = PALETTE.gold;
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = '700 12px "Trebuchet MS", sans-serif';
+    ctx.font = FONT.bold15;
     ctx.textAlign = 'center';
-    ctx.fillText(near.shard ? 'E — TAKE THE SHARD' : `E — collect ${near.kind}`, ox + surface.rover.x, oy + surface.rover.y - 55);
+    ctx.fillText(near.shard ? 'E — TAKE THE SHARD' : `E — collect ${near.kind}`, ox + surface.rover.x, oy + surface.rover.y - 75);
     ctx.textAlign = 'left';
   }
 
   ctx.strokeStyle = PALETTE.panelEdge;
   ctx.lineWidth = 1.5;
   ctx.strokeRect(MAP_RECT.x, MAP_RECT.y, MAP_RECT.w, MAP_RECT.h);
-  ctx.fillStyle = 'rgba(8,14,28,0.88)';
-  roundRect(ctx, MAP_RECT.x + 12, MAP_RECT.y + 12, 560, 58, 8);
+  ctx.fillStyle = 'rgba(8,14,28,0.9)';
+  roundRect(ctx, MAP_RECT.x + 12, MAP_RECT.y + 12, 560, 62, 8);
   ctx.fill();
   ctx.strokeStyle = PALETTE.panelEdge;
   ctx.stroke();
   ctx.fillStyle = PALETTE.cyan;
   ctx.font = FONT.head;
-  ctx.fillText(`SURFACE — ${surface.planetName.toUpperCase()} (${planet ? planet.kindName : ''})`, MAP_RECT.x + 24, MAP_RECT.y + 36);
+  ctx.fillText(`SURFACE — ${surface.planetName.toUpperCase()} (${planet ? planet.kindName : ''})`, MAP_RECT.x + 24, MAP_RECT.y + 38);
   ctx.fillStyle = PALETTE.ink;
   ctx.font = FONT.small;
-  ctx.fillText(`Nodes left ${surfaceRemaining(surface)} · gathered ore ${surface.collected.ore}, crystal ${surface.collected.crystal}, relics ${surface.collected.relics}${surface.collected.shard ? ', SHARD' : ''} · WASD drive, E collect`, MAP_RECT.x + 24, MAP_RECT.y + 56);
-  drawBar(ctx, MAP_RECT.x + 584, MAP_RECT.y + 20, 160, 18, surface.rover.battery / 100, PALETTE.gold, 'BATTERY', `${Math.round(surface.rover.battery)}%`);
+  ctx.fillText(`Nodes left ${surfaceRemaining(surface)} · gathered ore ${surface.collected.ore}, crystal ${surface.collected.crystal}, relics ${surface.collected.relics}${surface.collected.shard ? ', SHARD' : ''} · WASD drive, E collect`, MAP_RECT.x + 24, MAP_RECT.y + 60);
+  drawBar(ctx, MAP_RECT.x + 584, MAP_RECT.y + 20, 168, 22, surface.rover.battery / 100, PALETTE.gold, 'BATTERY', `${Math.round(surface.rover.battery)}%`);
   drawMinimap(ctx, state, ox, oy);
   void accent;
+}
+
+export function drawContourRelief(ctx, surface, ox, oy) {
+  const byKey = new Map();
+  for (const tile of surface.tiles) byKey.set(`${tile.x},${tile.y}`, tile.h);
+  ctx.lineWidth = 1.6;
+  for (const tile of surface.tiles) {
+    const right = byKey.get(`${tile.x + 1},${tile.y}`);
+    const down = byKey.get(`${tile.x},${tile.y + 1}`);
+    if (right !== undefined && Math.abs(right - tile.h) > 0.16) {
+      ctx.strokeStyle = right > tile.h ? 'rgba(255,255,255,0.20)' : 'rgba(0,0,0,0.30)';
+      ctx.beginPath();
+      ctx.moveTo(ox + (tile.x + 1) * surface.cell, oy + tile.y * surface.cell);
+      ctx.lineTo(ox + (tile.x + 1) * surface.cell, oy + (tile.y + 1) * surface.cell);
+      ctx.stroke();
+    }
+    if (down !== undefined && Math.abs(down - tile.h) > 0.16) {
+      ctx.strokeStyle = down > tile.h ? 'rgba(255,255,255,0.20)' : 'rgba(0,0,0,0.30)';
+      ctx.beginPath();
+      ctx.moveTo(ox + tile.x * surface.cell, oy + (tile.y + 1) * surface.cell);
+      ctx.lineTo(ox + (tile.x + 1) * surface.cell, oy + (tile.y + 1) * surface.cell);
+      ctx.stroke();
+    }
+  }
 }
 
 export function drawRover(ctx, x, y, angle, t) {
   ctx.save();
   ctx.translate(x, y);
-  const beamGrad = ctx.createLinearGradient(0, 0, Math.cos(angle) * 95, Math.sin(angle) * 95);
-  beamGrad.addColorStop(0, 'rgba(255,244,190,0.34)');
+  const beamGrad = ctx.createLinearGradient(0, 0, Math.cos(angle) * 155, Math.sin(angle) * 155);
+  beamGrad.addColorStop(0, 'rgba(255,244,190,0.42)');
   beamGrad.addColorStop(1, 'rgba(255,244,190,0)');
   ctx.fillStyle = beamGrad;
   ctx.beginPath();
-  ctx.moveTo(Math.cos(angle) * 14, Math.sin(angle) * 14);
-  ctx.lineTo(Math.cos(angle - 0.34) * 98, Math.sin(angle - 0.34) * 98);
-  ctx.lineTo(Math.cos(angle + 0.34) * 98, Math.sin(angle + 0.34) * 98);
+  ctx.moveTo(Math.cos(angle) * 20, Math.sin(angle) * 20);
+  ctx.lineTo(Math.cos(angle - 0.36) * 158, Math.sin(angle - 0.36) * 158);
+  ctx.lineTo(Math.cos(angle + 0.36) * 158, Math.sin(angle + 0.36) * 158);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.beginPath();
-  ctx.ellipse(2, 6, 20, 8, angle, 0, Math.PI * 2);
+  ctx.ellipse(3, 9, 30, 12, angle, 0, Math.PI * 2);
   ctx.fill();
   ctx.rotate(angle);
-  ctx.scale(1.35, 1.35);
+  ctx.scale(2.05, 2.05);
   ctx.fillStyle = '#1e2838';
   for (const wy of [-12, 8]) {
     roundRect(ctx, -14, wy, 10, 6, 2);
@@ -353,8 +388,8 @@ export function drawRover(ctx, x, y, angle, t) {
 
 export function drawMinimap(ctx, state, ox, oy) {
   const surface = state.surface;
-  const mw = 124;
-  const mh = 94;
+  const mw = 150;
+  const mh = 112;
   const mx = MAP_RECT.x + MAP_RECT.w - mw - 12;
   const my = MAP_RECT.y + MAP_RECT.h - mh - 12;
   ctx.fillStyle = 'rgba(8,14,28,0.9)';

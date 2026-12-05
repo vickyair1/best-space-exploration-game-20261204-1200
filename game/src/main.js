@@ -1,20 +1,18 @@
-// Boot and the survey loop: input becomes orders, orders move the ship, the renderer paints
-// the console. ?seed=N fixes the galaxy; ?shot=galaxy|system|surface|station stages a
-// played-forward scene, paints it twice and sets window.__shotReady.
+// Boot and the survey loop: input becomes orders, orders move the ship, the renderer paints the console.
 
-import { createAudioEngine } from './audio.js';
 import { BEST_KEY, STEP } from './config.js';
+import { createGameState, currentSystem, findPlanet, finalScore, pushToast, selectedPlanet, VIEW_GALAXY, VIEW_LOG, VIEW_OVER, VIEW_STATION, VIEW_SURFACE, VIEW_SYSTEM, VIEW_WIN } from './state.js';
+import { dockStation, landOnPlanet, liftOff, scanPlanet, startJump, updateScan, updateTravel, workSite } from './exploration.js';
+import { updateRover } from './surface.js';
 import { buyFuel, purchaseUpgrade, repairHull, sellCargo, scoopGas } from './economy.js';
 import { resolveEventChoice } from './events.js';
-import { dockStation, landOnPlanet, liftOff, scanPlanet, startJump, updateScan, updateTravel, workSite } from './exploration.js';
-import { ACT, createInput, hitRect } from './input.js';
 import { updateParticles } from './renderArt.js';
 import { pickSystem } from './renderGalaxy.js';
 import { pickPlanet } from './renderSystem.js';
 import { createRenderer } from './render.js';
 import { stageShot } from './shots.js';
-import { createGameState, currentSystem, findPlanet, finalScore, pushToast, selectedPlanet, VIEW_GALAXY, VIEW_LOG, VIEW_OVER, VIEW_STATION, VIEW_SURFACE, VIEW_SYSTEM, VIEW_WIN } from './state.js';
-import { updateRover } from './surface.js';
+import { ACT, createInput, hitRect } from './input.js';
+import { createAudioEngine } from './audio.js';
 
 const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');

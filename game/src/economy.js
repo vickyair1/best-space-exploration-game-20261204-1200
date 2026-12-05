@@ -1,6 +1,4 @@
-// The survey economy: fuel and repairs cost credits, ore and crystal sell for more than they
-// cost to dig, and five upgrade ladders turn a lucky haul into longer jumps and deeper scans.
-// Every purchase checks the hold and the purse first, so a figure on screen is a real decision.
+// The survey economy: priced fuel, repairs, cargo sales and five upgrade ladders.
 
 import { PRICES, SHIP, UPGRADES } from './config.js';
 import { addDiscovery } from './logbook.js';
@@ -60,7 +58,7 @@ export function sellCargo(state, kind) {
   ship[kind] = 0;
   ship.credits += gained;
   pushToast(state, `Sold ${held} ${kind} for ${gained} credits.`);
-  addDiscovery(state.logbook, state.day, 'station', `Cargo sold: ${held} ${kind}`, `The station paid ${gained} credits. Balance ${ship.credits}.`);
+  addDiscovery(state.logbook, state.day, 'station', `Cargo sold: ${held} ${kind}`, `Station paid ${gained}cr. Balance ${ship.credits}.`);
   return gained;
 }
 
@@ -114,6 +112,6 @@ export function scoopGas(state, planet) {
   ship.fuel += gained;
   state.day += 0.4;
   pushToast(state, `Scooped ${gained} fuel from ${planet.name}.`);
-  addDiscovery(state.logbook, state.day, 'resource', `Fuel scooped at ${planet.name}`, `The gas giant's upper winds filled the tanks: +${gained} fuel.`);
+  addDiscovery(state.logbook, state.day, 'resource', `Fuel scooped at ${planet.name}`, `Gas-giant winds filled the tanks: +${gained} fuel.`);
   return gained;
 }

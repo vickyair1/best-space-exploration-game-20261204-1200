@@ -1,6 +1,4 @@
-// The whole survey in one state object: the galaxy, the ship and its figures, the cargo hold,
-// the objectives, the current view and everything in motion (jumps, scans, the rover). Logic
-// modules change this state; renderers only read it, which keeps the rules testable headlessly.
+// The whole survey in one state object; logic modules change it, renderers only read it.
 
 import { SHIP, SURVEY } from './config.js';
 import { generateGalaxy } from './galaxy.js';

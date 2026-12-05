@@ -1,6 +1,4 @@
-// The Silent Reach: a seeded galaxy of named star systems joined by jump routes, each with its
-// own planets, sites and secrets. Five Beacon Shards sleep on distant worlds and the Far Beacon
-// waits at the rim, so every route is a decision about fuel, days and what to scan on the way.
+// The Silent Reach: a seeded galaxy of named systems, jump routes, five hidden shards, one Far Beacon.
 
 import { PLANET_KINDS, STAR_KINDS, SURVEY } from './config.js';
 import { createRandom, distance, streamFor } from './random.js';
